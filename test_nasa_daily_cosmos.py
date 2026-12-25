@@ -95,6 +95,10 @@ class OfferTest(Base):
         favorite.assert_not_called()
         wallpaper.assert_not_called()
 
+    def test_details_opens_only_web_links(self):
+        self.offer("details", None)[3].assert_called_once_with("https://nasa.gov")
+        self.offer("details", None, link="file:///etc/passwd")[3].assert_not_called()
+
 
 class NotifyTest(unittest.TestCase):
     def test_failure_raises_so_systemd_retries(self):

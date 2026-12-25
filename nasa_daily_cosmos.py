@@ -280,7 +280,7 @@ def offer(path):
         if choice == "favorite":
             favorite(path)
             del actions["favorite"]
-        elif choice == "details":
+        elif choice == "details" and entry["link"].startswith(("https://", "http://")):
             webbrowser.open(entry["link"])
 
 
