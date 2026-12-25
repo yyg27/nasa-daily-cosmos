@@ -72,6 +72,14 @@ class GalleryTest(Base):
         self.assertNotIn("javascript:", page)
 
 
+class NotifyTest(unittest.TestCase):
+    def test_failure_raises_so_systemd_retries(self):
+        with mock.patch("shutil.which", return_value="/usr/bin/notify-send"), mock.patch("subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 1, "0\n", "Could not connect")
+            with self.assertRaisesRegex(RuntimeError, "Could not connect"):
+                nw.notify("title", "body")
+
+
 class FetchTest(unittest.TestCase):
     def fetch(self, platform, *errors):
         """Run fetch("random") where the first calls raise the given errors; return (result, calls, sleeps)."""
@@ -129,6 +137,7 @@ class FixesTest(unittest.TestCase):
     def test_notification_body_is_escaped_for_gnome_markup(self):
         with mock.patch("shutil.which", return_value="/usr/bin/notify-send"), mock.patch("subprocess.run") as run:
             run.return_value.stdout = ""
+            run.return_value.returncode = 0
             nw.notify("Stars & <dust>", "Stars & <dust>")
         cmd = run.call_args.args[0]
         self.assertIn("Stars & <dust>", cmd)  # the title is plain text

@@ -252,6 +252,9 @@ def notify(title, body, icon=None, actions=None, replace_id=None):
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=6 * 3600)
     except subprocess.TimeoutExpired:
         return replace_id, None
+    # notify-send still prints an id when it fails; exit non-zero so systemd retries.
+    if out.returncode:
+        raise RuntimeError(out.stderr.strip())
     lines = out.stdout.split()
     return (lines[0] if lines else None), (lines[1] if len(lines) > 1 else None)
 
