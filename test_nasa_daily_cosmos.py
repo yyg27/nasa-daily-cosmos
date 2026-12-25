@@ -72,6 +72,30 @@ class GalleryTest(Base):
         self.assertNotIn("javascript:", page)
 
 
+class OfferTest(Base):
+    def offer(self, *choices, link="https://nasa.gov"):
+        """Run offer() where the notification returns the given clicks; return (notify, favorite, wallpaper, open)."""
+        path = self.picture("pic", link=link)
+        with mock.patch.object(nw, "notify", side_effect=[("7", c) for c in choices]) as notify, \
+                mock.patch.object(nw, "favorite") as favorite, mock.patch.object(nw, "set_wallpaper") as wallpaper, \
+                mock.patch.object(nw, "close_notification"), mock.patch("webbrowser.open") as browser:
+            nw.offer(path)
+        return notify, favorite, wallpaper, browser
+
+    def test_favorite_once_then_set_wallpaper(self):
+        notify, favorite, wallpaper, _ = self.offer("favorite", "set")
+        favorite.assert_called_once()
+        wallpaper.assert_called_once()
+        self.assertNotIn("favorite", notify.call_args.args[3])
+        self.assertEqual(notify.call_args.args[4], "7")  # updates the same notification
+
+    def test_dismiss_stops(self):
+        notify, favorite, wallpaper, _ = self.offer(None)
+        self.assertEqual(notify.call_count, 1)
+        favorite.assert_not_called()
+        wallpaper.assert_not_called()
+
+
 class NotifyTest(unittest.TestCase):
     def test_failure_raises_so_systemd_retries(self):
         with mock.patch("shutil.which", return_value="/usr/bin/notify-send"), mock.patch("subprocess.run") as run:
