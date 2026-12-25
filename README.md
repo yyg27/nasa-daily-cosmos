@@ -62,13 +62,17 @@ Register-ScheduledTask -TaskName "NASA Daily Cosmos" -Action $action -Trigger $t
 
 ## Update
 
-Pushing to GitHub doesn't update installed copies. On each computer, from this folder:
+Linux:
 
 ```sh
 git pull
-install -m755 nasa_daily_cosmos.py ~/.local/bin/nasa-daily-cosmos   # Linux only
+install -m755 nasa_daily_cosmos.py ~/.local/bin/nasa-daily-cosmos
+install -m644 -t ~/.config/systemd/user systemd/nasa-daily-cosmos.service systemd/nasa-daily-cosmos.timer
+systemctl --user daemon-reload
 ```
 
-On Linux, if the files in `systemd/` changed, also copy them again with the second `install` line from above and run
-`systemctl --user daemon-reload`. On Windows `git pull` is enough, since the task runs the script from this folder.
-If you downloaded the project as a ZIP instead of cloning it, download it again and extract it over the old folder.
+Windows:
+
+```powershell
+git pull
+```
