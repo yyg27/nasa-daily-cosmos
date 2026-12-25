@@ -59,3 +59,16 @@ Register-ScheduledTask -TaskName "NASA Daily Cosmos" -Action $action -Trigger $t
 ```
 
 `-StartWhenAvailable` runs it after login if the computer was off at 09:00.
+
+## Update
+
+Pushing to GitHub doesn't update installed copies. On each computer, from this folder:
+
+```sh
+git pull
+install -m755 nasa_daily_cosmos.py ~/.local/bin/nasa-daily-cosmos   # Linux only
+```
+
+On Linux, if the files in `systemd/` changed, also copy them again with the second `install` line from above and run
+`systemctl --user daemon-reload`. On Windows `git pull` is enough, since the task runs the script from this folder.
+If you downloaded the project as a ZIP instead of cloning it, download it again and extract it over the old folder.
